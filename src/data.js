@@ -205,3 +205,22 @@ export const words = [
     role: "Assistant Professor, IIIT Bangalore",
   },
 ];
+
+// What Moss says in the hero, one line per tap.
+export const heroLines = [
+  "Oh! A visitor. Pull up a stone, the wall's comfy.",
+  "This is Chai's place. He builds AI that talks to credit card customers, and makes it ask permission before it touches anything.",
+  "Nights, he writes stories and designs games where bluffing is a rule.",
+  "Scroll down. I'll walk with you and tell you what's what.",
+];
+
+// What Moss says while strolling alongside each chapter.
+export const tourLines = {
+  work: "Chapter one, the day job. Real people's money is on the line here, so every tool has a policy check behind it.",
+  built: "Side quests! Monsoon is the one where lying is allowed. Each project gets a card from his hand.",
+  path: "The road so far: circuits, then products, then AI. Every turn was a story.",
+  contact: "That's the tour. Write to him. He answers faster than he folds.",
+};
+
+// One card per side project, dealt from the top of the deck.
+export const hand = ["A♠", "K♥", "Q♦", "J♣", "10♠", "9♥", "8♦", "7♣", "6♠", "5♥", "4♦", "3♣"];

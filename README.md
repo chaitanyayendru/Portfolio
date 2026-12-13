@@ -2,11 +2,11 @@
 
 Live at **https://chaitanyayendru.github.io/Portfolio/**
 
-A single page that opens on a WebGL ripple tank: point sources emit circular waves and the hero shows where they reinforce and cancel. Your pointer is a source, and a click or tap drops another. Every project in the index gets its own interference pattern, derived from its name.
+A green-and-black single page with a guide: Moss, an original SVG character, sits on a mossy wall in the hero (tap him for more lines), then strolls along the bottom of the screen as you scroll and narrates each chapter. Side projects are dealt as playing cards.
 
 ## Stack
 
-React 18 and Vite, plain CSS, no runtime dependencies beyond React. Type is Syne and Newsreader from Google Fonts.
+React 18 and Vite, plain CSS, no runtime dependencies beyond React. Type is Bricolage Grotesque and Kalam from Google Fonts.
 
 ## Edit the content
 
