@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import Scope from "./Scope.jsx";
+import Waves from "./Waves.jsx";
 import Signature from "./Signature.jsx";
 import { links, work, built, earlier, path, papers, writing, words } from "./data.js";
 
@@ -8,12 +8,11 @@ const Ext = ({ href, children, className }) => (
 );
 
 function Hero() {
-  const [tune, setTune] = useState("3.0 : 2.0");
-  const onTune = useCallback((t) => setTune(t), []);
+  const [n, setN] = useState(2);
+  const onSources = useCallback((k) => setN(k), []);
   return (
     <header className="hero">
-      <Scope onTune={onTune} />
-      <div className="graticule" aria-hidden="true" />
+      <Waves onSources={onSources} />
       <nav className="nav" aria-label="Sections">
         <a href="#work">Work</a>
         <a href="#built">Built</a>
@@ -32,8 +31,8 @@ function Hero() {
         </p>
       </div>
       <p className="readout" aria-hidden="true">
-        <span className="readout-ratio">{tune}</span>
-        <span className="readout-hint">Move your pointer to retune the beam</span>
+        <span className="readout-count">{n} wave {n === 1 ? "source" : "sources"}</span>
+        <span className="readout-hint">Tap the water to drop another</span>
       </p>
     </header>
   );
@@ -64,7 +63,7 @@ function Built() {
     <section id="built" className="section">
       <div className="section-head">
         <h2>Built</h2>
-        <p>Things I made on my own time. Each one has its own figure on the scope.</p>
+        <p>Things I made on my own time. Each one gets its own interference pattern.</p>
       </div>
       <ol className="index">
         {built.map((p) => (
@@ -159,7 +158,7 @@ function Contact() {
         <Ext href={links.linkedin}>LinkedIn</Ext>
         <a href={links.resume} download>Resume (PDF)</a>
       </p>
-      <p className="colophon">Set in Unbounded and Newsreader. The beam is a canvas, drawn fresh every frame.</p>
+      <p className="colophon">Set in Syne and Newsreader. The water at the top is a WebGL ripple tank: every pixel adds up the waves from each source.</p>
     </footer>
   );
 }

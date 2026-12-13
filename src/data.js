@@ -12,32 +12,38 @@ export const work = [
   {
     name: "Voice servicing agent",
     body:
-      "A full-duplex phone and web agent for card servicing. A speech model holds the conversation and owns turn-taking; a Claude agent on Bedrock decides and calls tools. Every account API is an MCP server with Cedar policy that denies by default, and nobody hears account details until a one-time code has verified them.",
+      "A full-duplex phone and web agent for card servicing. A speech model holds the conversation and owns turn-taking; a Claude planner on Bedrock decides and calls tools. Every account API is an MCP server with Cedar policy that denies by default, and nobody hears account details until a one-time code has verified them.",
     stack: ["LiveKit", "Bedrock", "MCP", "Cedar", "Terraform"],
+  },
+  {
+    name: "Private document AI",
+    body:
+      "Reads scanned letters, images and PDFs with a self-hosted Qwen vision model on vLLM plus OCR, pulls out account fields, and masks card numbers and SSNs. It runs on AWS or on local NVIDIA hardware, and an offline desktop tool lets operators finish any page the pipeline flags.",
+    stack: ["Qwen-VL", "vLLM", "Tesseract", "RHEL", "Docker"],
+  },
+  {
+    name: "Governed semantic layer",
+    body:
+      "Certified views, metrics, validation and lineage on Spice.ai, with a vendor portal on top where people ask questions in words. A local GPU model writes the SQL, and every statement is parsed and given the caller's tenant scope before it runs.",
+    stack: ["Spice.ai", "FastAPI", "DuckDB", "Ollama"],
+  },
+  {
+    name: "HawkAI to Bedrock bridge",
+    body:
+      "DBHawk's text-to-SQL only speaks to Ollama. This service answers the Ollama API from Claude and Titan embeddings on Bedrock, with a gateway in front of Qdrant that validates every schema-embedding write. No GPU, no self-hosted model.",
+    stack: ["Bedrock", "Qdrant", "FastAPI", "Docker"],
   },
   {
     name: "Promotion decisioning",
     body:
-      "Replaced a priority-sorted list of every eligible offer with a system that can return nothing, and say why. The decide path answers in under 100 ms because it only reads scores that the slower learning loop has already published.",
+      "Replaced a priority-sorted list of every eligible offer with a system that can return nothing, and say why. The decide path answers in under 100 ms because it only reads scores the slower learning loop has already published.",
     stack: ["Python", "Redis", "React"],
   },
   {
-    name: "Plain-English analytics",
+    name: "Payments and classification",
     body:
-      "A vendor analytics portal where people ask questions in words. Spice.ai federates and accelerates the warehouse, a local GPU model writes the SQL, and every statement is parsed and has the caller's tenant scope injected before it runs.",
-    stack: ["Spice.ai", "FastAPI", "DuckDB", "Ollama"],
-  },
-  {
-    name: "Correspondence classifier",
-    body:
-      "An agentic classifier that sorts 1.2 million incoming customer files a year at 94% accuracy, with a feedback loop from the people who correct it.",
-    stack: ["LangChain", "FAISS", "LLMs"],
-  },
-  {
-    name: "ACH and payments",
-    body:
-      "Wrote the NACHA file generator that retired a licensed treasury product, moved SSIS control flows to AWS serverless, and reworked payment microservices for about 19% lower gateway latency.",
-    stack: ["Spring Boot", "AWS Lambda", "Java 21"],
+      "Wrote the NACHA file generator that retired a licensed treasury product, moved SSIS control flows to AWS serverless, cut gateway latency about 19%, and built an agentic classifier that sorts 1.2 million incoming files a year at 94% accuracy.",
+    stack: ["Spring Boot", "AWS Lambda", "LangChain", "FAISS"],
   },
 ];
 
@@ -82,6 +88,14 @@ export const built = [
     body:
       "A local framework for token-efficient prompting. It compiles prompts from reusable blocks with a cache plan, replays past traces to show how a prompt change would have shifted cost and output, and serves packs to Claude Code over MCP.",
     stack: ["TypeScript", "MCP", "Anthropic API"],
+  },
+  {
+    name: "OctoNerve",
+    kind: "Agent runtime design",
+    year: "2026",
+    body:
+      "A design for an adaptive, tool-aware agent runtime that notices decisions it keeps making and compiles them into fast reflex paths, so the model is only consulted when something is new.",
+    stack: ["Architecture", "Agents"],
   },
   {
     name: "Trials to charts",
@@ -149,7 +163,7 @@ export const earlier = [
 ];
 
 export const path = [
-  { when: "2025 to now", what: "Software developer, ACH and AI", where: "Atlanticus, Atlanta" },
+  { when: "2025 to now", what: "AI/ML engineer, joined as ACH software developer", where: "Atlanticus, Atlanta" },
   { when: "Summer 2024", what: "Senior software developer intern", where: "Redprint, Buffalo" },
   { when: "Summer 2024", what: "Product manager and senior developer", where: "Dept. of Engineering Education, University at Buffalo" },
   { when: "2023 to 2024", what: "MS, Computer Science and Engineering, 3.97", where: "University at Buffalo" },
