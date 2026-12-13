@@ -1,93 +1,25 @@
-# Chaitanya Yendru - Portfolio
+# Chaitanya Yendru, portfolio
 
-A modern, responsive portfolio website showcasing my work as an AI Software Developer and Product Engineer.
+Live at **https://chaitanyayendru.github.io/Portfolio/**
 
-## 🚀 Features
+A single page built around a two-channel phosphor oscilloscope: the hero is a canvas drawing Lissajous figures, and your pointer retunes the frequency ratio. Every project in the index gets its own figure, derived from its name.
 
-- **Modern Design**: Clean, professional design with smooth animations
-- **Responsive**: Fully responsive across all devices
-- **Interactive 3D Elements**: Three.js powered 3D visualizations
-- **Smooth Animations**: Framer Motion animations throughout
-- **Multiple Pages**: Home, Projects, Products, Academia, Blog, Work, and Contact pages
-- **Contact Form**: Functional contact form with EmailJS integration
-- **Dark Theme**: Sleek dark theme with accent colors
+## Stack
 
-## 🛠️ Technologies Used
+React 18 and Vite, plain CSS, no runtime dependencies beyond React. Type is Unbounded and Newsreader from Google Fonts.
 
-- **Frontend**: React 18, Vite
-- **Styling**: Tailwind CSS
-- **Animations**: Framer Motion
-- **3D Graphics**: Three.js, React Three Fiber
-- **Routing**: React Router DOM
-- **Email**: EmailJS
-- **Deployment**: GitHub Pages
+## Edit the content
 
-## 📁 Project Structure
+Everything you see is in [`src/data.js`](src/data.js): work at Atlanticus, personal projects (`built`), older repos (`earlier`), the timeline, papers, writing and quotes. A project with a `repo` gets a Source button; one with `live` gets a primary button labelled `liveLabel`. Projects without either show as private.
 
-```
-src/
-├── components/          # React components
-│   ├── canvas/         # 3D canvas components
-│   ├── Hero.jsx        # Hero section
-│   ├── About.jsx       # About section
-│   ├── Experience.jsx  # Work experience
-│   ├── Projects.jsx    # Projects showcase
-│   ├── Products.jsx    # Products showcase
-│   ├── Academia.jsx    # Academic work
-│   ├── Blog.jsx        # Blog posts
-│   └── Contact.jsx     # Contact form
-├── constants/          # Data constants
-├── assets/            # Images and assets
-├── styles/            # Global styles
-└── utils/             # Utility functions
+The resume served by the Resume link is `public/ChaitanyaYendru_Resume.pdf`.
+
+## Run and deploy
+
+```bash
+npm install
+npm run dev       # http://localhost:5173/Portfolio/
+npm run deploy    # builds and publishes dist/ to the gh-pages branch
 ```
 
-## 🚀 Getting Started
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/chaitanyayendru/Portfolio.git
-   cd Portfolio
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Start development server**
-   ```bash
-   npm run dev
-   ```
-
-4. **Build for production**
-   ```bash
-   npm run build
-   ```
-
-## 📧 Contact
-
-- **Email**: yendruc@gmail.com
-- **LinkedIn**: [Chaitanya Yendru](https://www.linkedin.com/in/chaitanyayendru/)
-- **GitHub**: [chaitanyayendru](https://github.com/chaitanyayendru)
-
-## 🎯 Current Role
-
-**AI Software Developer** at Atlanticus, specializing in:
-- Machine Learning and AI development
-- Full-stack software development
-- Product engineering and optimization
-- System monitoring and analytics
-
-## 📚 Education
-
-- **MS in Computer Science and Engineering** - University at Buffalo (2023-2024)
-- **BTech in Electronics and Communication Engineering** - IIIT (2016-2020)
-
-## 🔗 Live Demo
-
-Visit the live portfolio: [https://chaitanyayendru.github.io/Portfolio](https://chaitanyayendru.github.io/Portfolio)
-
----
-
-Built with ❤️ using React and modern web technologies.
+GitHub Pages serves the `gh-pages` branch.
