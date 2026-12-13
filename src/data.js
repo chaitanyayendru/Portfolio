@@ -211,7 +211,8 @@ export const heroLines = [
   "Oh! A visitor. Pull up a stone, the wall's comfy.",
   "This is Chai's place. He builds AI that talks to credit card customers, and makes it ask permission before it touches anything.",
   "Nights, he writes stories and designs games where bluffing is a rule.",
-  "Scroll down. I'll walk with you and tell you what's what.",
+  "Psst. Tap me five times, fast. I've been practising a trick.",
+  "Scroll down. I'll walk with you and tell you what's what. Scroll fast and I'll run.",
 ];
 
 // What Moss says while strolling alongside each chapter.

@@ -7,6 +7,87 @@ import {
 const reduceMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// Five quick taps on Moss anywhere sets off his trick.
+let taps = [];
+const countTap = () => {
+  const now = Date.now();
+  taps = [...taps.filter((t) => now - t < 2500), now];
+  if (taps.length >= 5) { taps = []; window.dispatchEvent(new Event("moss-trick")); }
+};
+const burst = (x, y, kind = "leaf") =>
+  window.dispatchEvent(new CustomEvent("fx-burst", { detail: { x, y, kind } }));
+
+// Adds .is-in to [data-reveal] elements the first time they scroll into view.
+function useReveal() {
+  useEffect(() => {
+    const els = [...document.querySelectorAll("[data-reveal]")];
+    if (reduceMotion()) { els.forEach((e) => e.classList.add("is-in")); return; }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } });
+    }, { threshold: 0.35 });
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, []);
+}
+
+// Particle bursts and the royal-flush trick, drawn above everything.
+function Fx() {
+  const [bits, setBits] = useState([]);
+  const [flush, setFlush] = useState(0);
+  useEffect(() => {
+    if (reduceMotion()) return;
+    let id = 0;
+    const onBurst = (e) => {
+      const { x, y, kind } = e.detail;
+      const n = kind === "chip" ? 14 : 12;
+      const made = Array.from({ length: n }, (_, i) => {
+        const a = (i / n) * Math.PI * 2 + Math.random() * 0.5;
+        const d = 60 + Math.random() * 90;
+        return { id: ++id, x, y, kind, dx: Math.cos(a) * d, dy: Math.sin(a) * d - 40, r: Math.random() * 540 - 270 };
+      });
+      setBits((b) => [...b, ...made]);
+      setTimeout(() => setBits((b) => b.filter((p) => !made.includes(p))), 1100);
+    };
+    const onTrick = () => { setFlush((f) => f + 1); };
+    window.addEventListener("fx-burst", onBurst);
+    window.addEventListener("moss-trick", onTrick);
+    return () => { window.removeEventListener("fx-burst", onBurst); window.removeEventListener("moss-trick", onTrick); };
+  }, []);
+  useEffect(() => {
+    if (!flush) return;
+    const t = setTimeout(() => setFlush(0), 4200);
+    return () => clearTimeout(t);
+  }, [flush]);
+
+  return (
+    <div className="fx" aria-hidden="true">
+      {bits.map((p) => (
+        <span
+          key={p.id}
+          className={`bit bit-${p.kind}`}
+          style={{ left: p.x, top: p.y, "--dx": `${p.dx}px`, "--dy": `${p.dy}px`, "--r": `${p.r}deg` }}
+        />
+      ))}
+      {flush > 0 && (
+        <div className="flush" key={flush}>
+          {["10", "J", "Q", "K", "A"].map((r, i) => (
+            <span key={r} className="flush-card" style={{ "--i": i }}>
+              <span className="card-corner">{r}<br />♠</span>
+              <span className="card-suit">♠</span>
+            </span>
+          ))}
+          <p className="flush-banner">Royal flush!</p>
+          {Array.from({ length: 28 }, (_, i) => (
+            <span key={i} className="rain" style={{ "--i": i, "--x": `${(i * 37) % 100}vw`, "--s": ["♠", "♥", "♦", "♣"][i % 4] }}>
+              {["♠", "♥", "♦", "♣"][i % 4]}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 const Ext = ({ href, children, className }) => (
   <a href={href} target="_blank" rel="noreferrer" className={className}>{children}</a>
 );
@@ -94,7 +175,14 @@ function Wall() {
 function Hero({ heroRef }) {
   const [line, setLine] = useState(0);
   const [waving, setWaving] = useState(false);
+  const [tricking, setTricking] = useState(false);
+  useEffect(() => {
+    const onTrick = () => { setTricking(true); setTimeout(() => setTricking(false), 1400); };
+    window.addEventListener("moss-trick", onTrick);
+    return () => window.removeEventListener("moss-trick", onTrick);
+  }, []);
   const next = () => {
+    countTap();
     setLine((l) => (l + 1) % heroLines.length);
     setWaving(true);
     setTimeout(() => setWaving(false), 900);
@@ -107,7 +195,11 @@ function Hero({ heroRef }) {
   }, [line]);
 
   return (
-    <header className="hero" ref={heroRef}>
+    <header
+      className="hero"
+      ref={heroRef}
+      onPointerDown={(e) => { if (!e.target.closest("a, button, .moss")) burst(e.clientX, e.clientY, "leaf"); }}
+    >
       <nav className="nav" aria-label="Chapters">
         <a className="brand" href="#top">cy</a>
         <span className="nav-links">
@@ -139,7 +231,7 @@ function Hero({ heroRef }) {
       <div className="perch">
         <Bubble text={heroLines[line]} className="bubble-hero" />
         <Moss
-          pose={waving ? "wave" : "sit"}
+          pose={tricking ? "trick" : waving ? "wave" : "sit"}
           className="moss-hero"
           onClick={next}
           label="Moss, sitting on the wall. Press for the next line."
@@ -160,6 +252,9 @@ function Companion({ heroRef }) {
   const [x, setX] = useState(0);
   const [chapter, setChapter] = useState("work");
   const [talking, setTalking] = useState(true);
+  const [dashing, setDashing] = useState(false);
+  const [hop, setHop] = useState(false);
+  const [tricking, setTricking] = useState(false);
   const [hidden, setHidden] = useState(() => {
     try { return sessionStorage.getItem("moss-hidden") === "1"; } catch { return false; }
   });
@@ -173,9 +268,14 @@ function Companion({ heroRef }) {
     }, { rootMargin: "-45% 0px -45% 0px" });
     sections.forEach((s) => so.observe(s));
 
-    let lastY = window.scrollY, stop = 0;
+    let lastY = window.scrollY, lastT = performance.now(), stop = 0, speed = 0;
     const onScroll = () => {
       const y = window.scrollY;
+      const now = performance.now();
+      const v = Math.abs(y - lastY) / Math.max(now - lastT, 1);
+      speed = speed * 0.6 + v * 0.4;
+      lastT = now;
+      setDashing(speed > 2.2);
       const max = document.documentElement.scrollHeight - window.innerHeight;
       setX(Math.max(0, Math.min(1, y / Math.max(max, 1))));
       if (y !== lastY) setFacing(y > lastY ? 1 : -1);
@@ -183,7 +283,7 @@ function Companion({ heroRef }) {
       if (!reduceMotion()) {
         setWalking(true);
         clearTimeout(stop);
-        stop = setTimeout(() => setWalking(false), 220);
+        stop = setTimeout(() => { setWalking(false); setDashing(false); speed = 0; }, 220);
       }
     };
     onScroll();
@@ -191,10 +291,18 @@ function Companion({ heroRef }) {
     return () => { io.disconnect(); so.disconnect(); window.removeEventListener("scroll", onScroll); clearTimeout(stop); };
   }, [heroRef]);
 
-  // Speak up when a new chapter comes into view, then go quiet so the text stays readable.
+  useEffect(() => {
+    const onTrick = () => { setTricking(true); setTalking(true); setTimeout(() => setTricking(false), 1400); };
+    window.addEventListener("moss-trick", onTrick);
+    return () => window.removeEventListener("moss-trick", onTrick);
+  }, []);
+
+  // Speak up (with a little hop) when a new chapter comes into view, then go
+  // quiet so the text stays readable.
   useEffect(() => {
     if (!on) return;
     setTalking(true);
+    if (!reduceMotion()) { setHop(true); setTimeout(() => setHop(false), 650); }
     const id = setTimeout(() => setTalking(false), 7000);
     return () => clearTimeout(id);
   }, [chapter, on]);
@@ -210,10 +318,10 @@ function Companion({ heroRef }) {
           <button className="bubble-close" onClick={hide} aria-label="Send Moss home">×</button>
         </div>
         <Moss
-          pose={walking ? "walk" : "idle"}
+          pose={tricking ? "trick" : dashing ? "dash" : walking ? "walk" : "idle"}
           facing={facing}
-          className="moss-walker"
-          onClick={() => setTalking((t) => !t)}
+          className={`moss-walker ${hop ? "is-hopping" : ""}`}
+          onClick={() => { countTap(); setTalking((t) => !t); }}
           label="Moss, your guide. Press to hear what he says about this chapter."
         />
       </div>
@@ -224,8 +332,13 @@ function Companion({ heroRef }) {
 function Chapter({ id, title, note, children }) {
   return (
     <section id={id} className="chapter" data-chapter={id}>
-      <div className="chapter-head">
-        <h2>{title}</h2>
+      <div className="chapter-head" data-reveal>
+        <h2>
+          <span className="h2-text">{title}</span>
+          <svg className="brush" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M4 16 C60 6 120 20 180 10 C220 4 260 14 296 8" pathLength="1" />
+          </svg>
+        </h2>
         <p>{note}</p>
       </div>
       {children}
@@ -237,7 +350,7 @@ const Card = ({ rank }) => {
   const suit = rank.slice(-1);
   const red = suit === "♥" || suit === "♦";
   return (
-    <span className={`card ${red ? "card-red" : ""}`} aria-hidden="true">
+    <span className={`card ${red ? "card-red" : ""}`} data-reveal aria-hidden="true">
       <span className="card-corner">{rank.slice(0, -1)}<br />{suit}</span>
       <span className="card-suit">{suit}</span>
     </span>
@@ -246,6 +359,7 @@ const Card = ({ rank }) => {
 
 export default function App() {
   const heroRef = useRef(null);
+  useReveal();
   return (
     <>
       <a className="skip" href="#work">Skip to content</a>
@@ -341,16 +455,25 @@ export default function App() {
 
       <footer id="contact" className="contact" data-chapter="contact">
         <h2>Say hello</h2>
-        <a className="mail" href={`mailto:${links.email}`}>{links.email}</a>
+        <a
+          className="mail"
+          href={`mailto:${links.email}`}
+          aria-label={links.email}
+          onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); burst(r.left + r.width * 0.5, r.top + r.height * 0.5, "chip"); }}
+        >
+          {[...links.email].map((ch, i) => (
+            <span key={i} className="mail-ch" style={{ "--i": i }} aria-hidden="true">{ch}</span>
+          ))}
+        </a>
         <p className="contact-links">
           <Ext href={links.github}>GitHub</Ext>
           <Ext href={links.linkedin}>LinkedIn</Ext>
           <a href={links.resume} download>Resume (PDF)</a>
         </p>
-        <p className="colophon">Moss is drawn in SVG and animated with CSS. Set in Bricolage Grotesque and Kalam.</p>
       </footer>
 
       <Companion heroRef={heroRef} />
+      <Fx />
     </>
   );
 }

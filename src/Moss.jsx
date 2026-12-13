@@ -13,8 +13,14 @@ export default function Moss({ pose = "idle", facing = 1, className = "", onClic
       tabIndex={onClick ? 0 : undefined}
       onKeyDown={onClick ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } } : undefined}
     >
-      <g className="moss-flip">
+      <g className="moss-flip"><g className="moss-body">
         <ellipse className="moss-shadow" cx="60" cy="164" rx="26" ry="4" />
+        <g className="moss-speed" stroke="#9BE07A" strokeLinecap="round">
+          <path d="M14 70 H-30" strokeWidth="3" />
+          <path d="M18 92 H-44" strokeWidth="2" />
+          <path d="M12 114 H-24" strokeWidth="3" />
+          <path d="M20 136 H-38" strokeWidth="2" />
+        </g>
 
         {/* legs */}
         <g className="moss-leg moss-leg-l">
@@ -76,7 +82,7 @@ export default function Moss({ pose = "idle", facing = 1, className = "", onClic
           <ellipse cx="78" cy="58" rx="4.5" ry="2.5" fill="#E2553F" opacity=".28" />
           <path className="moss-mouth" d="M54 60 Q60 65 66 60" stroke="#0A1A10" strokeWidth="2.2" fill="none" strokeLinecap="round" />
         </g>
-      </g>
+      </g></g>
     </svg>
   );
 }
